@@ -1,0 +1,8 @@
+services:
+  bot:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "${WS_PORT:-8765}:${WS_PORT:-8765}"
+    restart: on-failure:5

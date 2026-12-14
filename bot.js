@@ -14,7 +14,11 @@ const { WebSocketServer } = require("ws");
 
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
 const DISCORD_GUILD_ID = process.env.DISCORD_GUILD_ID;
-const WS_PORT = process.env.WS_PORT || 8765;
+const WS_PORT = Number(process.env.WS_PORT ?? 8765);
+
+if (!Number.isInteger(WS_PORT) || WS_PORT < 1 || WS_PORT > 65535) {
+  throw new Error("WS_PORT must be an integer between 1 and 65535.");
+}
 
 if (!BOT_TOKEN) {
   throw new Error("DISCORD_BOT_TOKEN is missing. Add it to the .env file.");

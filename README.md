@@ -51,6 +51,26 @@ The `.env` file is ignored by Git. Never commit or publish it. If the token is
 ever exposed, reset it on the Bot page in the Developer Portal and update
 `.env`.
 
+### Run with Docker
+
+Install Docker Desktop (or Docker Engine with the Compose plugin), then create
+the `.env` file above. Build and start the bot from the project folder:
+
+```powershell
+docker compose up --build -d
+docker compose logs -f
+```
+
+The WebSocket bridge is available at `ws://localhost:8765` by default. If you
+set a custom `WS_PORT`, Compose publishes that port instead. Stop the container
+with `docker compose down`; after an unexpected failure, Docker retries it up
+to five times. The `.env` file is passed into the container and excluded from
+the image.
+
+The published WebSocket port may be reachable from other machines on your
+network. Do not expose it directly to the public internet; see the security
+note in the Foundry VTT / WebSocket section.
+
 ### Use the bot
 
 - Join a Discord voice channel, then run `/join`. The bot joins the same
@@ -153,6 +173,25 @@ WS_PORT=8765
 
 ไฟล์ `.env` ถูกตั้งค่าให้ Git ไม่ติดตาม ห้าม commit หรือเผยแพร่ไฟล์นี้ หาก
 Token รั่ว ให้รีเซ็ต Token ในหน้า Bot ของ Developer Portal แล้วแก้ค่าใน `.env`
+
+### ใช้งานด้วย Docker
+
+ติดตั้ง Docker Desktop (หรือ Docker Engine พร้อม Compose plugin) แล้วสร้าง
+ไฟล์ `.env` ตามตัวอย่างด้านบน จากโฟลเดอร์โปรเจกต์ให้ Build และเริ่มบอท:
+
+```powershell
+docker compose up --build -d
+docker compose logs -f
+```
+
+ค่าเริ่มต้น WebSocket จะเชื่อมต่อได้ที่ `ws://localhost:8765` หากกำหนด
+`WS_PORT` เอง Compose จะเปิดพอร์ตนั้นแทน ใช้ `docker compose down` เพื่อหยุด
+Container หากโปรเซสล้มเหลว Docker จะลองเริ่มใหม่ได้สูงสุดห้าครั้ง ไฟล์ `.env`
+จะถูกส่งเข้า Container โดยไม่ถูกนำไปรวมใน Image
+
+พอร์ต WebSocket ที่เปิดอาจเข้าถึงได้จากเครื่องอื่นในเครือข่าย
+ห้ามเปิดพอร์ตนี้สู่ Internet โดยตรง อ่านคำเตือนด้านความปลอดภัยในหัวข้อ
+การเชื่อมต่อ Foundry VTT / WebSocket
 
 ### ใช้งานบอท
 
