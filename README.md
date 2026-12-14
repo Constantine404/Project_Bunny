@@ -61,6 +61,10 @@ docker compose up --build -d
 docker compose logs -f
 ```
 
+The logs show startup, Discord command registration and use, voice connection
+changes, Foundry WebSocket connections, and speaker-status broadcasts. Errors
+from Discord, voice, or WebSocket connections are also written to the logs.
+
 The WebSocket bridge is available at `ws://localhost:8765` by default. If you
 set a custom `WS_PORT`, Compose publishes that port instead. Stop the container
 with `docker compose down`; after an unexpected failure, Docker retries it up
@@ -183,6 +187,10 @@ Token รั่ว ให้รีเซ็ต Token ในหน้า Bot ข�
 docker compose up --build -d
 docker compose logs -f
 ```
+
+Log จะแสดงสถานะเริ่มระบบ การลงทะเบียนและใช้งานคำสั่ง Discord การเชื่อมต่อห้องเสียง
+การเชื่อมต่อ Foundry ผ่าน WebSocket และการส่งสถานะการพูด รวมถึงข้อผิดพลาดจาก
+Discord, voice และ WebSocket
 
 ค่าเริ่มต้น WebSocket จะเชื่อมต่อได้ที่ `ws://localhost:8765` หากกำหนด
 `WS_PORT` เอง Compose จะเปิดพอร์ตนั้นแทน ใช้ `docker compose down` เพื่อหยุด
