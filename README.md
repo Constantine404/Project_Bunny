@@ -41,15 +41,64 @@ In the project folder, create a file named `.env` with:
 DISCORD_BOT_TOKEN=PASTE_YOUR_BOT_TOKEN_HERE
 DISCORD_GUILD_ID=PASTE_YOUR_SERVER_ID_HERE
 WS_PORT=8765
+# Optional; required only when using the Cloudflare Tunnel profile.
+CLOUDFLARE_TUNNEL_TOKEN=PASTE_YOUR_CLOUDFLARE_TUNNEL_TOKEN_HERE
 ```
 
 Replace the first two values with your bot token and server ID. Use the
 numeric server ID, with no angle brackets. `WS_PORT` is optional; if omitted,
-the bot uses port `8765`.
+the bot uses port `8765`. `CLOUDFLARE_TUNNEL_TOKEN` is only needed if you use
+the Cloudflare Tunnel profile; keep it private and do not commit `.env`.
 
 The `.env` file is ignored by Git. Never commit or publish it. If the token is
 ever exposed, reset it on the Bot page in the Developer Portal and update
 `.env`.
+
+### Run with Docker
+
+Install Docker Desktop (or Docker Engine with the Compose plugin), then create
+the `.env` file above. Build and start the bot from the project folder:
+
+```powershell
+docker compose up --build -d
+docker compose logs -f
+```
+
+The logs show startup, Discord command registration and use, voice connection
+changes, Foundry WebSocket connections, and speaker-status broadcasts. Errors
+from Discord, voice, or WebSocket connections are also written to the logs.
+
+The WebSocket bridge is available at `ws://localhost:8765` by default. If you
+set a custom `WS_PORT`, Compose publishes that port instead. Stop the container
+with `docker compose down`; after an unexpected failure, Docker retries it up
+to five times. The `.env` file is passed into the container and excluded from
+the image.
+
+The published WebSocket port may be reachable from other machines on your
+network. Do not expose it directly to the public internet; see the security
+note in the Foundry VTT / WebSocket section.
+
+### Test with a Cloudflare Tunnel
+
+Create a Named Tunnel in the Cloudflare Zero Trust dashboard, copy its tunnel
+token, and add it as `CLOUDFLARE_TUNNEL_TOKEN` in `.env`. Configure a
+Public Hostname for the tunnel to point to `http://bot:8765` (or
+`http://bot:<your-WS_PORT>` if you changed the port). Then start the optional
+Cloudflare Tunnel profile:
+
+```powershell
+docker compose --profile tunnel up --build -d
+docker compose logs -f cloudflared
+```
+
+Connect your WebSocket client to the hostname configured in Cloudflare using
+`wss://`, for example `wss://foundry.example.com`. Stop the tunnel with
+`docker compose --profile tunnel down` when finished.
+
+The hostname is publicly reachable, and this WebSocket server has no
+authentication. Use a test hostname and share it carefully. The tunnel does
+not add authentication to the WebSocket server. Treat the tunnel token like a
+password; do not commit it or share it in chat.
 
 ### Use the bot
 
@@ -146,13 +195,61 @@ Repository นี้มีเฉพาะไฟล์ซอร์สโค้ด
 DISCORD_BOT_TOKEN=วาง_BOT_TOKEN_ตรงนี้
 DISCORD_GUILD_ID=วาง_SERVER_ID_ตรงนี้
 WS_PORT=8765
+# ไม่บังคับ; จำเป็นเฉพาะเมื่อใช้ Cloudflare Tunnel profile
+CLOUDFLARE_TUNNEL_TOKEN=วาง_CLOUDFLARE_TUNNEL_TOKEN_ตรงนี้
 ```
 
 แทนค่าบรรทัดแรกด้วย Bot Token และบรรทัดที่สองด้วย Server ID ซึ่งเป็นตัวเลข
 ไม่ต้องใส่วงเล็บมุม `WS_PORT` เป็นค่าทางเลือก หากไม่กำหนดจะใช้พอร์ต `8765`
+ส่วน `CLOUDFLARE_TUNNEL_TOKEN` ใช้เฉพาะเมื่อต้องการเปิด Cloudflare Tunnel
+ห้าม commit ไฟล์ `.env` หรือเปิดเผย Token
 
 ไฟล์ `.env` ถูกตั้งค่าให้ Git ไม่ติดตาม ห้าม commit หรือเผยแพร่ไฟล์นี้ หาก
 Token รั่ว ให้รีเซ็ต Token ในหน้า Bot ของ Developer Portal แล้วแก้ค่าใน `.env`
+
+### ใช้งานด้วย Docker
+
+ติดตั้ง Docker Desktop (หรือ Docker Engine พร้อม Compose plugin) แล้วสร้าง
+ไฟล์ `.env` ตามตัวอย่างด้านบน จากโฟลเดอร์โปรเจกต์ให้ Build และเริ่มบอท:
+
+```powershell
+docker compose up --build -d
+docker compose logs -f
+```
+
+Log จะแสดงสถานะเริ่มระบบ การลงทะเบียนและใช้งานคำสั่ง Discord การเชื่อมต่อห้องเสียง
+การเชื่อมต่อ Foundry ผ่าน WebSocket และการส่งสถานะการพูด รวมถึงข้อผิดพลาดจาก
+Discord, voice และ WebSocket
+
+ค่าเริ่มต้น WebSocket จะเชื่อมต่อได้ที่ `ws://localhost:8765` หากกำหนด
+`WS_PORT` เอง Compose จะเปิดพอร์ตนั้นแทน ใช้ `docker compose down` เพื่อหยุด
+Container หากโปรเซสล้มเหลว Docker จะลองเริ่มใหม่ได้สูงสุดห้าครั้ง ไฟล์ `.env`
+จะถูกส่งเข้า Container โดยไม่ถูกนำไปรวมใน Image
+
+พอร์ต WebSocket ที่เปิดอาจเข้าถึงได้จากเครื่องอื่นในเครือข่าย
+ห้ามเปิดพอร์ตนี้สู่ Internet โดยตรง อ่านคำเตือนด้านความปลอดภัยในหัวข้อ
+การเชื่อมต่อ Foundry VTT / WebSocket
+
+### ทดสอบผ่าน Cloudflare Tunnel
+
+สร้าง Named Tunnel ใน Cloudflare Zero Trust Dashboard แล้วคัดลอก Tunnel Token
+ไปใส่ใน `.env` ที่ `CLOUDFLARE_TUNNEL_TOKEN` จากนั้นตั้งค่า Public Hostname
+ของ Tunnel ให้ชี้ไปที่ `http://bot:8765` (หรือ `http://bot:<WS_PORT>` หาก
+เปลี่ยนพอร์ต) แล้วเปิด Tunnel profile:
+
+```powershell
+docker compose --profile tunnel up --build -d
+docker compose logs -f cloudflared
+```
+
+ให้ WebSocket client เชื่อมต่อด้วย Hostname ที่ตั้งค่าไว้ใน Cloudflare โดยใช้
+`wss://` เช่น `wss://foundry.example.com` เมื่อทดสอบเสร็จให้หยุด Tunnel ด้วย
+`docker compose --profile tunnel down`
+
+Hostname นี้เข้าถึงได้แบบสาธารณะ และ WebSocket ไม่มีระบบยืนยันตัวตน
+ควรใช้ Hostname สำหรับทดสอบและระมัดระวังในการแชร์ URL Tunnel ไม่ได้เพิ่ม
+ระบบยืนยันตัวตนให้ WebSocket เก็บ Tunnel Token เป็นความลับ ห้าม commit หรือ
+ส่ง Token ในแชต
 
 ### ใช้งานบอท
 
